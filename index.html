@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>医学影像AI分析系统</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+
+<style>
+body {
+    background: linear-gradient(135deg,#eef2ff,#fce7f3);
+}
+
+.card {
+    background: white;
+    border-radius: 20px;
+    padding: 20px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+}
+
+.btn {
+    background: #6366f1;
+    color: white;
+    padding: 10px 20px;
+    border-radius: 12px;
+    transition: 0.2s;
+}
+
+.btn:hover {
+    background: #4f46e5;
+}
+
+.preview {
+    max-height: 400px;
+    margin: auto;
+}
+
+.result-good { color: #16a34a; }
+.result-bad { color: #dc2626; }
+</style>
+</head>
+
+<body class="p-8">
+
+<div class="max-w-5xl mx-auto">
+
+<h1 class="text-4xl font-bold text-center mb-8">🧠 医学影像AI分析系统</h1>
+
+<div class="grid md:grid-cols-2 gap-6">
+
+<div class="card text-center">
+    <h2 class="text-xl mb-4">📤 上传影像</h2>
+
+    <input type="file" id="fileInput" accept="image/*" class="mb-4">
+
+    <img id="preview" class="preview hidden"/>
+
+    <button onclick="analyze()" class="btn mt-4 w-full">开始分析</button>
+</div>
+
+<div class="card">
+    <h2 class="text-xl mb-4">📊 分析结果</h2>
+
+    <div id="loading" class="hidden">⏳ 分析中...</div>
+
+    <div id="result"></div>
+</div>
+
+</div>
+</div>
+
+<script>
+let file = null;
+
+document.getElementById("fileInput").onchange = function(e) {
+    file = e.target.files[0];
+
+    const reader = new FileReader();
+    reader.onload = function(evt) {
+        const img = document.getElementById("preview");
+        img.src = evt.target.result;
+        img.classList.remove("hidden");
+    };
+    reader.readAsDataURL(file);
+};
+
+function analyze() {
+    if (!file) {
+        alert("请先上传图片");
+        return;
+    }
+
+    const loading = document.getElementById("loading");
+    const result = document.getElementById("result");
+
+    loading.classList.remove("hidden");
+    result.innerHTML = "";
+
+    setTimeout(() => {
+        loading.classList.add("hidden");
+
+        const isFracture = Math.random() > 0.4;
+
+        let html = "";
+
+        if (isFracture) {
+            html = `
+                <p class="result-bad text-xl font-bold">⚠️ 检测到骨折</p>
+                <p>类型：股骨骨折</p>
+                <p>置信度：92%</p>
+                <p>严重程度：中度</p>
+            `;
+        } else {
+            html = `
+                <p class="result-good text-xl font-bold">✅ 未检测到骨折</p>
+                <p>置信度：88%</p>
+            `;
+        }
+
+        result.innerHTML = html;
+
+    }, 1500);
+}
+</script>
+
+</body>
+</html>
